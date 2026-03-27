@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Aura Topup | User Panel</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: #f0f6fe;
+      color: #0a2540;
+    }
+
+    .app-container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      background: white;
+      padding: 12px 28px;
+      border-radius: 48px;
+      box-shadow: 0 8px 20px rgba(0, 30, 60, 0.05);
+      margin-bottom: 30px;
+    }
+    .custom-logo {
+      max-height: 50px;
+      object-fit: contain;
+    }
+    .logo-area h1 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #1e88e5, #6ab0f5);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .logo-area span {
+      font-size: 0.8rem;
+      color: #4b6e8a;
+    }
+    .btn-icon {
+      background: #eef3fc;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 40px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-icon:hover {
+      background: #d9e9ff;
+      transform: translateY(-2px);
+    }
+    .user-greeting {
+      background: #d4e3fd;
+      border-radius: 40px;
+      padding: 8px 20px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    .banner-slider {
+      display: flex;
+      gap: 22px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      margin-bottom: 30px;
+      scroll-snap-type: x mandatory;
+    }
+    .banner-card {
+      min-width: 280px;
+      background: linear-gradient(125deg, #cfe5ff, #ffffff);
+      border-radius: 32px;
+      padding: 24px 22px;
+      border: 1px solid rgba(104, 174, 255, 0.3);
+      scroll-snap-align: start;
+    }
+    .badge-offer {
+      background: #1e88e5;
+      color: white;
+      padding: 4px 14px;
+      border-radius: 50px;
+      font-size: 0.75rem;
+      display: inline-block;
+      margin-top: 10px;
+    }
+    .section-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin: 30px 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .topup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 22px;
+      margin-bottom: 40px;
+    }
+    .topup-item {
+      background: white;
+      border-radius: 28px;
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.02);
+      border: 1px solid #e2efff;
+      cursor: pointer;
+      transition: 0.2s;
+      position: relative;
+    }
+    .topup-item.inactive {
+      opacity: 0.5;
+      filter: grayscale(0.2);
+    }
+    .topup-item:hover {
+      transform: translateY(-6px);
+      border-color: #7ab9ff;
+    }
+    .diamonds-icon {
+      font-size: 2.5rem;
+      color: #3c9eff;
+    }
+    .amount {
+      font-weight: 800;
+      font-size: 1.6rem;
+      margin: 8px 0;
+    }
+    .price {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #1e6f9f;
+    }
+    .old-price {
+      text-decoration: line-through;
+      font-size: 0.8rem;
+      color: #9aaebf;
+    }
+    .buy-btn-sm {
+      margin-top: 12px;
+      background: #1e88e5;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 60px;
+      font-weight: 600;
+      width: 100%;
+      cursor: pointer;
+    }
+    .buy-btn-sm.disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.75);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal-card {
+      background: white;
+      max-width: 520px;
+      width: 90%;
+      border-radius: 48px;
+      padding: 28px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .payment-methods {
+      display: flex;
+      gap: 16px;
+      margin: 20px 0;
+    }
+    .pay-option {
+      background: #eef3fc;
+      padding: 12px 24px;
+      border-radius: 60px;
+      cursor: pointer;
+      flex: 1;
+      text-align: center;
+      font-weight: 600;
+    }
+    .pay-option.selected {
+      background: #1e88e5;
+      color: white;
+    }
+    .merchant-info {
+      background: #eef3fc;
+      padding: 18px;
+      border-radius: 24px;
+      margin: 15px 0;
+    }
+    .copy-number {
+      background: white;
+      padding: 10px 15px;
+      border-radius: 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 12px 0;
+    }
+    .copy-btn {
+      background: #eef3fc;
+      border: none;
+      padding: 6px 16px;
+      border-radius: 40px;
+      cursor: pointer;
+    }
+    input {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 60px;
+      border: 1px solid #cbdde9;
+      margin: 10px 0;
+      font-size: 1rem;
+    }
+    .verify-btn {
+      background: #2e7d32;
+      width: 100%;
+      padding: 14px;
+      border-radius: 60px;
+      color: white;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .cancel-btn {
+      background: #aaa;
+      width: 100%;
+      padding: 14px;
+      border-radius: 60px;
+      color: white;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .toast-msg {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: #1f3e48;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 60px;
+      z-index: 1200;
+    }
+    .order-list {
+      background: white;
+      border-radius: 28px;
+      padding: 24px;
+      margin-top: 20px;
+    }
+    .order-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid #ecf3fa;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .badge-pending {
+      background: #fff1cf;
+      color: #b9770e;
+      padding: 4px 14px;
+      border-radius: 60px;
+      font-size: 0.75rem;
+    }
+    .badge-completed {
+      background: #d4ecd6;
+      color: #1f6e43;
+    }
+    .auth-card {
+      background: white;
+      border-radius: 36px;
+      padding: 28px;
+      margin-bottom: 30px;
+    }
+    .auth-card h3 {
+      margin-bottom: 20px;
+      font-size: 1.6rem;
+    }
+    .auth-btn {
+      background: #1e88e5;
+      width: 100%;
+      padding: 14px;
+      border-radius: 60px;
+      color: white;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .switch-link {
+      text-align: center;
+      margin-top: 16px;
+      color: #1e88e5;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .footer {
+      text-align: center;
+      padding: 30px 20px 20px;
+      color: #6c86a3;
+      font-size: 0.8rem;
+      border-top: 1px solid #e2edfc;
+      margin-top: 40px;
+    }
+    @media (max-width: 700px) {
+      .navbar { flex-direction: column; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-container" id="appRoot">
+  <div style="text-align:center; padding:50px;">লোড হচ্ছে...</div>
+</div>
+
+<script>
+  // ==================== USER PANEL WITH REAL-TIME SYNC ====================
+  let currentUser = null;
+  let products = [];
+  let orders = [];
+  let banners = [];
+  let siteSettings = {
+    siteName: "Aura Topup",
+    logoType: "text",
+    logoText: "Aura Topup",
+    logoImage: "",
+    primaryColor: "#1e88e5",
+    footerText: "© 2026 Aura Topup - All Rights Reserved"
+  };
+  let selectedProduct = null;
+  let selectedMethod = null;
+  const MERCHANT_NUMBER = "01312478020";
+
+  // Load all data from localStorage (synced with admin panel)
+  function loadData() {
+    // Load products
+    const storedProducts = localStorage.getItem('aura_products');
+    if (storedProducts) {
+      products = JSON.parse(storedProducts);
+    } else {
+      products = getDefaultProducts();
+      localStorage.setItem('aura_products', JSON.stringify(products));
+    }
+    
+    // Load orders
+    const storedOrders = localStorage.getItem('aura_orders');
+    if (storedOrders) {
+      orders = JSON.parse(storedOrders);
+    } else {
+      orders = [];
+      localStorage.setItem('aura_orders', JSON.stringify(orders));
+    }
+    
+    // Load banners
+    const storedBanners = localStorage.getItem('aura_banners');
+    if (storedBanners) {
+      banners = JSON.parse(storedBanners);
+    } else {
+      banners = getDefaultBanners();
+      localStorage.setItem('aura_banners', JSON.stringify(banners));
+    }
+    
+    // Load settings
+    const storedSettings = localStorage.getItem('aura_settings');
+    if (storedSettings) {
+      siteSettings = JSON.parse(storedSettings);
+    }
+    
+    // Load current user
+    const savedUser = localStorage.getItem('currentUser');
+    if (savedUser) {
+      currentUser = JSON.parse(savedUser);
+    }
+  }
+  
+  function getDefaultProducts() {
+    return [
+      { id: 1, name: "50 💎", diamonds: 50, price: 65, oldPrice: 89, type: "diamond", active: true },
+      { id: 2, name: "140 💎", diamonds: 140, price: 179, oldPrice: 249, type: "diamond", active: true },
+      { id: 3, name: "355 💎", diamonds: 355, price: 449, oldPrice: 599, type: "diamond", active: true },
+      { id: 4, name: "720 💎", diamonds: 720, price: 899, oldPrice: 1199, type: "diamond", active: true },
+      { id: 5, name: "1400 💎", diamonds: 1400, price: 1699, oldPrice: 2199, type: "diamond", active: true },
+      { id: 6, name: "Weekly Pass", diamonds: 0, price: 399, oldPrice: 599, type: "pass", active: true, special: "Weekly Elite" },
+      { id: 7, name: "Monthly Pass", diamonds: 0, price: 1299, oldPrice: 1799, type: "pass", active: true, special: "Monthly Premium" },
+      { id: 8, name: "Evo Access", diamonds: 0, price: 249, oldPrice: 399, type: "evo", active: true, special: "Evolution Bundle" }
+    ];
+  }
+  
+  function getDefaultBanners() {
+    return [
+      { id: 1, title: "🔥 20% বোনাস", subtitle: "প্রথম টপআপে ৳৫০০+ এ", badge: "অফার", active: true },
+      { id: 2, title: "⚡ ইনস্ট্যান্ট ডেলিভারি", subtitle: "সরাসরি গেম অ্যাকাউন্টে", badge: "গ্যারান্টি", active: true },
+      { id: 3, title: "🎁 সাপ্তাহিক পুরস্কার", subtitle: "প্রতি সপ্তাহে ড্র", badge: "নতুন", active: true }
+    ];
+  }
+  
+  function saveUser() {
+    if (currentUser) {
+      localStorage.setItem('currentUser', JSON.stringify(currentUser));
+    } else {
+      localStorage.removeItem('currentUser');
+    }
+  }
+  
+  function createOrder(product, userEmail, method, transactionId, gameId) {
+    const orders = JSON.parse(localStorage.getItem('aura_orders') || '[]');
+    const newOrder = {
+      id: Date.now(),
+      productName: product.name,
+      diamonds: product.diamonds,
+      amount: product.price,
+      userEmail: userEmail,
+      gameId: gameId,
+      paymentMethod: method,
+      transactionId: transactionId,
+      status: "pending",
+      date: new Date().toLocaleString()
+    };
+    orders.unshift(newOrder);
+    localStorage.setItem('aura_orders', JSON.stringify(orders));
+    return newOrder;
+  }
+  
+  function showToast(msg, isError = false) {
+    const toast = document.createElement('div');
+    toast.className = 'toast-msg';
+    toast.style.backgroundColor = isError ? '#c73f1e' : '#1e6f5c';
+    toast.innerText = msg;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+  }
+  
+  function login(email, password) {
+    const users = JSON.parse(localStorage.getItem('aura_users') || '[]');
+    const user = users.find(u => u.email === email && u.password === password);
+    if (user) {
+      currentUser = { email: user.email, username: user.username || user.email.split('@')[0], isAdmin: user.isAdmin || false };
+      saveUser();
+      showToast(`স্বাগতম ${currentUser.username}!`);
+      renderUserPanel();
+      return true;
+    }
+    // Demo users for first time
+    if (users.length === 0) {
+      const defaultUsers = [
+        { id: 1, email: "demo@aura.com", password: "123456", username: "Demo User", isAdmin: false },
+        { id: 2, email: "admin@aura.com", password: "admin123", username: "Admin", isAdmin: true }
+      ];
+      localStorage.setItem('aura_users', JSON.stringify(defaultUsers));
+      if (email === "demo@aura.com" && password === "123456") {
+        currentUser = { email: "demo@aura.com", username: "Demo User", isAdmin: false };
+        saveUser();
+        showToast(`স্বাগতম Demo User!`);
+        renderUserPanel();
+        return true;
+      }
+    }
+    showToast('ভুল ইমেইল বা পাসওয়ার্ড', true);
+    return false;
+  }
+  
+  function register(email, password, username) {
+    const users = JSON.parse(localStorage.getItem('aura_users') || '[]');
+    if (users.find(u => u.email === email)) {
+      showToast('এই ইমেইল already exists', true);
+      return false;
+    }
+    const newUser = {
+      id: users.length + 1,
+      email: email,
+      password: password,
+      username: username,
+      isAdmin: false
+    };
+    users.push(newUser);
+    localStorage.setItem('aura_users', JSON.stringify(users));
+    showToast('রেজিস্ট্রেশন সফল! এখন লগইন করুন');
+    return true;
+  }
+  
+  function logout() {
+    currentUser = null;
+    saveUser();
+    renderLogin();
+    showToast('লগআউট হয়েছে');
+  }
+  
+  function openPaymentModal(product) {
+    if (!currentUser) {
+      showToast('❗ দয়া করে প্রথমে লগইন করুন', true);
+      return;
+    }
+    if (!product.active) {
+      showToast('এই পণ্যটি বর্তমানে unavailable', true);
+      return;
+    }
+    selectedProduct = product;
+    selectedMethod = null;
+
+    const modalDiv = document.createElement('div');
+    modalDiv.className = 'modal';
+    modalDiv.innerHTML = `
+      <div class="modal-card">
+        <h3><i class="fas fa-shopping-cart"></i> অর্ডার সমাপ্তি</h3>
+        <p><strong>${product.name}</strong> - মূল্য: ৳${product.price}</p>
+        <p>ইউজার: ${currentUser.email}</p>
+        
+        <div class="payment-methods">
+          <div class="pay-option" data-method="bkash"><i class="fab fa-bkash"></i> bKash</div>
+          <div class="pay-option" data-method="nagad"><i class="fas fa-mobile-alt"></i> Nagad</div>
+        </div>
+        
+        <div id="paymentInstructions" class="merchant-info">
+          <p><i class="fas fa-info-circle"></i> পেমেন্ট মেথড সিলেক্ট করুন</p>
+        </div>
+
+        <div class="verification-section">
+          <label><i class="fas fa-gamepad"></i> আপনার Free Fire গেম আইডি দিন *</label>
+          <input type="text" id="gameIdInput" placeholder="যেমন: 1234567890">
+          
+          <label><i class="fas fa-exchange-alt"></i> লেনদেন আইডি (Transaction ID) দিন *</label>
+          <input type="text" id="transactionIdInput" placeholder="TrxIDxxxxxx">
+          
+          <button id="submitPaymentBtn" class="verify-btn"><i class="fas fa-check-circle"></i> VERIFY & COMPLETE ORDER</button>
+          <button id="closeModalBtn" class="cancel-btn"><i class="fas fa-times"></i> বাতিল করুন</button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modalDiv);
+    modalDiv.style.display = 'flex';
+
+    const bkashOption = modalDiv.querySelector('[data-method="bkash"]');
+    const nagadOption = modalDiv.querySelector('[data-method="nagad"]');
+    const instructionsDiv = modalDiv.querySelector('#paymentInstructions');
+
+    function updateInstructions(method) {
+      selectedMethod = method;
+      const price = selectedProduct.price;
+      if (method === 'bkash') {
+        instructionsDiv.innerHTML = `
+          <h4><i class="fab fa-bkash"></i> bKash পেমেন্ট নির্দেশনা</h4>
+          <div class="copy-number">
+            <span><strong>প্রাপকের নম্বর:</strong> ${MERCHANT_NUMBER}</span>
+            <button class="copy-btn" data-number="${MERCHANT_NUMBER}"><i class="fas fa-copy"></i> কপি</button>
+          </div>
+          <ol style="margin-left:20px; margin-top:10px;">
+            <li>*247# ডায়াল করুন অথবা bKash অ্যাপ খুলুন</li>
+            <li>"Send Money" সিলেক্ট করুন</li>
+            <li>প্রাপকের নম্বর: <strong>${MERCHANT_NUMBER}</strong></li>
+            <li>টাকার পরিমাণ: <strong>৳${price}</strong></li>
+            <li>পিন দিন এবং সাবমিট করুন</li>
+            <li>সফল হলে একটি Transaction ID পাবেন</li>
+          </ol>
+          <p style="color:#2e7d32;"><strong>✅ উপরের বক্সে Transaction ID দিন এবং VERIFY করুন</strong></p>
+        `;
+      } else {
+        instructionsDiv.innerHTML = `
+          <h4><i class="fas fa-mobile-alt"></i> Nagad পেমেন্ট নির্দেশনা</h4>
+          <div class="copy-number">
+            <span><strong>প্রাপকের নম্বর:</strong> ${MERCHANT_NUMBER}</span>
+            <button class="copy-btn" data-number="${MERCHANT_NUMBER}"><i class="fas fa-copy"></i> কপি</button>
+          </div>
+          <ol style="margin-left:20px; margin-top:10px;">
+            <li>*167# ডায়াল করুন অথবা Nagad অ্যাপ খুলুন</li>
+            <li>"Send Money" অপশন নির্বাচন করুন</li>
+            <li>প্রাপকের নম্বর: <strong>${MERCHANT_NUMBER}</strong></li>
+            <li>পরিমাণ: <strong>৳${price}</strong></li>
+            <li>পিন/OTP দিন এবং নিশ্চিত করুন</li>
+            <li>সফল হলে ট্রানজেকশন আইডি সংগ্রহ করুন</li>
+          </ol>
+          <p style="color:#2e7d32;"><strong>✅ নিচের বক্সে Transaction ID দিন এবং VERIFY করুন</strong></p>
+        `;
+      }
+      document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          navigator.clipboard.writeText(btn.dataset.number);
+          showToast(`📋 নম্বর কপি: ${btn.dataset.number}`);
+        });
+      });
+    }
+
+    bkashOption.addEventListener('click', () => {
+      bkashOption.classList.add('selected');
+      nagadOption.classList.remove('selected');
+      updateInstructions('bkash');
+    });
+    nagadOption.addEventListener('click', () => {
+      nagadOption.classList.add('selected');
+      bkashOption.classList.remove('selected');
+      updateInstructions('nagad');
+    });
+
+    bkashOption.classList.add('selected');
+    updateInstructions('bkash');
+
+    const submitBtn = modalDiv.querySelector('#submitPaymentBtn');
+    const closeBtn = modalDiv.querySelector('#closeModalBtn');
+
+    submitBtn.addEventListener('click', () => {
+      const gameId = document.getElementById('gameIdInput')?.value.trim();
+      const transactionId = document.getElementById('transactionIdInput')?.value.trim();
+      
+      if (!gameId) {
+        showToast('❗ দয়া করে আপনার Free Fire গেম আইডি দিন', true);
+        return;
+      }
+      if (!transactionId) {
+        showToast('❗ লেনদেন আইডি (Transaction ID) দিন', true);
+        return;
+      }
+      if (!selectedMethod) {
+        showToast('❗ পেমেন্ট মেথড সিলেক্ট করুন', true);
+        return;
+      }
+
+      createOrder(selectedProduct, currentUser.email, selectedMethod, transactionId, gameId);
+      showToast(`✅ অর্ডার সফলভাবে জমা হয়েছে! অ্যাডমিন ভেরিফাই করবেন।`);
+      modalDiv.remove();
+      renderUserPanel();
+    });
+
+    closeBtn.addEventListener('click', () => modalDiv.remove());
+  }
+  
+  function renderUserPanel() {
+    const root = document.getElementById('appRoot');
+    
+    // Reload latest data from localStorage (sync with admin)
+    loadData();
+    
+    // Filter active products only
+    const activeProducts = products.filter(p => p.active !== false);
+    const userOrders = orders.filter(o => o.userEmail === currentUser?.email);
+    
+    // Get active banners
+    const activeBanners = banners.filter(b => b.active !== false);
+    
+    const productsHtml = activeProducts.map(prod => `
+      <div class="topup-item ${!prod.active ? 'inactive' : ''}" data-id="${prod.id}">
+        <i class="fas ${prod.type === 'diamond' ? 'fa-gem' : (prod.type === 'pass' ? 'fa-clock' : 'fa-bolt')} diamonds-icon"></i>
+        <div class="amount">${prod.diamonds > 0 ? prod.diamonds+'💎' : prod.special || prod.name}</div>
+        <div class="price">৳${prod.price}</div>
+        <div class="old-price">৳${prod.oldPrice}</div>
+        <button class="buy-btn-sm ${!prod.active ? 'disabled' : ''}" data-prodid="${prod.id}" ${!prod.active ? 'disabled' : ''}>${!prod.active ? 'অনুপলব্ধ' : 'টপ আপ করুন'}</button>
+      </div>
+    `).join('');
+    
+    const bannersHtml = activeBanners.length > 0 ? `
+      <div class="banner-slider">
+        ${activeBanners.map(b => `
+          <div class="banner-card">
+            <h3>${b.title}</h3>
+            <p>${b.subtitle}</p>
+            <span class="badge-offer">${b.badge}</span>
+          </div>
+        `).join('')}
+      </div>
+    ` : '';
+    
+    const ordersHtml = userOrders.length > 0 ? `
+      <div class="order-list">
+        <h3><i class="fas fa-history"></i> আপনার অর্ডার সমূহ</h3>
+        ${userOrders.map(o => `
+          <div class="order-row">
+            <div><strong>${o.productName}</strong><br><small>${o.date}</small></div>
+            <div>৳${o.amount}</div>
+            <div><span class="${o.status === 'completed' ? 'badge-completed' : 'badge-pending'}">${o.status === 'completed' ? '✅ সফল' : '⏳ পেন্ডিং'}</span></div>
+            <div><small>TX: ${o.transactionId?.slice(0,12) || '—'}</small></div>
+          </div>
+        `).join('')}
+      </div>
+    ` : '<div class="order-list"><p>📭 এখনো কোন অর্ডার নেই। উপরে থেকে টপআপ করুন!</p></div>';
+    
+    // Logo display
+    const logoHtml = siteSettings.logoType === 'image' && siteSettings.logoImage ? 
+      `<img src="${siteSettings.logoImage}" class="custom-logo" alt="logo" style="max-height:50px;">` : 
+      `<h1>${siteSettings.logoText}</h1>`;
+    
+    const fullHtml = `
+      <div class="navbar">
+        <div class="logo-area">
+          ${logoHtml}
+          <span>ফ্রি ফায়ার ডায়মন্ডস | bKash / Nagad</span>
+        </div>
+        <div class="user-greeting">
+          <i class="fas fa-user-circle"></i> ${currentUser?.username || currentUser?.email}
+          <button id="logoutBtn" class="btn-icon" style="margin:0; padding:6px 16px;"><i class="fas fa-sign-out-alt"></i> লগআউট</button>
+        </div>
+      </div>
+      ${bannersHtml}
+      <div class="section-title"><i class="fas fa-gem" style="color:${siteSettings.primaryColor}"></i> 💎 ফ্রি ফায়ার ডায়মন্ড প্যাক</div>
+      <div class="topup-grid" id="productsGrid">${productsHtml || '<p>কোন পণ্য উপলব্ধ নেই</p>'}</div>
+      ${ordersHtml}
+      <div class="footer">${siteSettings.footerText}</div>
+    `;
+    
+    root.innerHTML = fullHtml;
+    
+    // Attach event listeners
+    document.querySelectorAll('[data-prodid]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const prodId = parseInt(btn.dataset.prodid);
+        const product = products.find(p => p.id === prodId);
+        if (product && product.active !== false) openPaymentModal(product);
+        else if (product && product.active === false) showToast('এই পণ্যটি বর্তমানে অনুপলব্ধ', true);
+      });
+    });
+    
+    document.getElementById('logoutBtn')?.addEventListener('click', logout);
+  }
+  
+  function renderLogin() {
+    const root = document.getElementById('appRoot');
+    
+    // Load banners for login page
+    loadData();
+    const activeBanners = banners.filter(b => b.active !== false);
+    
+    const bannersHtml = activeBanners.length > 0 ? `
+      <div class="banner-slider">
+        ${activeBanners.map(b => `
+          <div class="banner-card">
+            <h3>${b.title}</h3>
+            <p>${b.subtitle}</p>
+            <span class="badge-offer">${b.badge}</span>
+          </div>
+        `).join('')}
+      </div>
+    ` : '';
+    
+    const logoHtml = siteSettings.logoType === 'image' && siteSettings.logoImage ? 
+      `<img src="${siteSettings.logoImage}" class="custom-logo" alt="logo" style="max-height:50px;">` : 
+      `<h1>${siteSettings.logoText}</h1>`;
+    
+    root.innerHTML = `
+      <div class="navbar">
+        <div class="logo-area">
+          ${logoHtml}
+          <span>ফ্রি ফায়ার ডায়মন্ডস | bKash / Nagad</span>
+        </div>
+      </div>
+      <div class="auth-card">
+        <div id="loginBox">
+          <h3><i class="fas fa-sign-in-alt"></i> লগইন করুন</h3>
+          <input type="email" id="loginEmail" placeholder="ইমেইল">
+          <input type="password" id="loginPassword" placeholder="পাসওয়ার্ড">
+          <button id="doLogin" class="auth-btn"><i class="fas fa-key"></i> লগইন</button>
+          <div class="switch-link" id="showReg">অ্যাকাউন্ট নেই? রেজিস্টার করুন</div>
+        </div>
+        <div id="regBox" style="display:none;">
+          <h3><i class="fas fa-user-plus"></i> রেজিস্ট্রেশন</h3>
+          <input type="text" id="regName" placeholder="ইউজারনেম">
+          <input type="email" id="regEmail" placeholder="ইমেইল">
+          <input type="password" id="regPassword" placeholder="পাসওয়ার্ড">
+          <input type="password" id="regConfirmPassword" placeholder="পাসওয়ার্ড নিশ্চিত করুন">
+          <button id="doRegister" class="auth-btn"><i class="fas fa-check-circle"></i> রেজিস্টার</button>
+          <div class="switch-link" id="backLogin">← লগইনে ফিরুন</div>
+        </div>
+      </div>
+      ${bannersHtml}
+      <div class="footer">${siteSettings.footerText}</div>
+    `;
+    
+    document.getElementById('doLogin')?.addEventListener('click', () => {
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      login(email, password);
+    });
+    
+    document.getElementById('showReg')?.addEventListener('click', () => {
+      document.getElementById('loginBox').style.display = 'none';
+      document.getElementById('regBox').style.display = 'block';
+    });
+    
+    document.getElementById('backLogin')?.addEventListener('click', () => {
+      document.getElementById('regBox').style.display = 'none';
+      document.getElementById('loginBox').style.display = 'block';
+    });
+    
+    document.getElementById('doRegister')?.addEventListener('click', () => {
+      const name = document.getElementById('regName').value;
+      const email = document.getElementById('regEmail').value;
+      const password = document.getElementById('regPassword').value;
+      const confirm = document.getElementById('regConfirmPassword').value;
+      if (password !== confirm) {
+        showToast('পাসওয়ার্ড মেলেনি', true);
+        return;
+      }
+      if (register(email, password, name)) {
+        document.getElementById('regBox').style.display = 'none';
+        document.getElementById('loginBox').style.display = 'block';
+      }
+    });
+  }
+  
+  // Initialize and check for storage changes (real-time sync)
+  loadData();
+  const savedUser = localStorage.getItem('currentUser');
+  if (savedUser) {
+    currentUser = JSON.parse(savedUser);
+    renderUserPanel();
+  } else {
+    renderLogin();
+  }
+  
+  // Listen for storage changes from admin panel (real-time sync)
+  window.addEventListener('storage', (event) => {
+    if (event.key === 'aura_products' || event.key === 'aura_orders' || event.key === 'aura_banners' || event.key === 'aura_settings') {
+      console.log('Data updated from admin panel, refreshing...');
+      loadData();
+      if (currentUser) {
+        renderUserPanel();
+      } else {
+        renderLogin();
+      }
+      showToast('🔄 সাইট আপডেট হয়েছে!');
+    }
+  });
+</script>
+</body>
+</html>
